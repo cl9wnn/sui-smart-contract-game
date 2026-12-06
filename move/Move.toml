@@ -1,0 +1,3 @@
+[package]
+name = "obval"
+edition = "2024"
