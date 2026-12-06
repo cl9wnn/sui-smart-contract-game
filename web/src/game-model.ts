@@ -2,12 +2,12 @@ import { BOARD_SIZE, CELL_COUNT } from './sui/game';
 import type { GameSnapshot, Player } from './sui/game';
 
 export const COLORS = [
-  { name: 'Уголь', value: '#242424', face: '#eeeeee' },
-  { name: 'Серебро', value: '#b8b8b8', face: '#242424' },
-  { name: 'Графит', value: '#4f4f4f', face: '#ececec' },
-  { name: 'Сталь', value: '#707070', face: '#fcfcfc' },
-  { name: 'Дым', value: '#959595', face: '#202020' },
-  { name: 'Фарфор', value: '#e1e1e1', face: '#252525' },
+  { name: 'Синий', value: '#4f7fab', face: '#182b3b' },
+  { name: 'Красный', value: '#bd6260', face: '#3a2024' },
+  { name: 'Зелёный', value: '#568767', face: '#1d3022' },
+  { name: 'Жёлтый', value: '#d7aa56', face: '#362b1c' },
+  { name: 'Фиолетовый', value: '#8b73ab', face: '#30263d' },
+  { name: 'Бирюзовый', value: '#4a8f94', face: '#1e3437' },
 ];
 
 export const PREVIEW_PLAYERS: Player[] = [

@@ -16,7 +16,7 @@
   --accent: #191919;
   --accent-hover: #373737;
   --accent-ink: #ffffff;
-  --danger: #2f2f2f;
+  --danger: #b42318;
   --board-stage: #e1e1e1;
   --board-frame: #cfcfcf;
   --tile: #ececec;
@@ -461,6 +461,43 @@ svg { flex-shrink: 0; }
   border-radius: 3px;
 }
 .match-action { margin-top: 13px; }
+.next-game-actions { display: grid; gap: 8px; margin-top: 16px; }
+.result-dialog {
+  width: min(390px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  margin: auto;
+  padding: 24px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 18px 56px #00000029;
+}
+.result-dialog::backdrop { background: #1b202478; backdrop-filter: blur(2px); }
+.result-dialog h2 {
+  margin: 15px 0 0;
+  font-size: 30px;
+  font-weight: 850;
+  line-height: 1.15;
+  letter-spacing: -.045em;
+}
+.result-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.result-icon { display: grid; place-items: center; width: 49px; height: 49px; border: 1px solid; border-radius: 11px; }
+.result-icon-won { background: #f7edd6; border-color: #e6d3ad; color: #80621f; }
+.result-icon-lost { background: #f5e9e7; border-color: #ead2d0; color: #974d49; }
+.result-winner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 17px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.result-winner div > span { display: block; color: var(--text-muted); font-size: 11px; }
+.result-winner strong { display: block; margin-top: 2px; font-size: 13px; }
 .skin-panel { padding: 17px 20px; }
 .skin-panel h2, .skin-panel .panel-copy { display: flex; align-items: center; gap: 7px; }
 .skin-panel h2 { font-size: 14px; }
@@ -484,7 +521,7 @@ svg { flex-shrink: 0; }
 }
 .feedback span { flex: 1; }
 .feedback a { display: grid; place-items: center; color: inherit; }
-.feedback-error { border-color: var(--line-strong); border-left: 3px solid var(--danger); }
+.feedback-error { border-color: var(--line-strong); border-left: 3px solid var(--danger); color: var(--danger); }
 .read-error { display: grid; gap: 6px; }
 .loading-panel { padding: 18px; font-size: 14px; color: var(--text-muted); }
 .site-footer {

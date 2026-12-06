@@ -3,6 +3,7 @@ import { normalizeSuiAddress } from '@mysten/sui/utils';
 import { ArrowUpRight, Clock3, Grid2X2, LogOut, RefreshCw, UsersRound, Wallet } from 'lucide-react';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { GameBoard } from './components/GameBoard';
+import { GameResultDialog } from './components/GameResultDialog';
 import { Feedback, LobbyPanel, MatchPanel, RulesPanel } from './components/GamePanels';
 import { legalCells, PREVIEW_CELLS, PREVIEW_PLAYERS, remainingTime } from './game-model';
 import { buildGameTransaction, executionMessage, explainError, EXPLORER, findCreatedGame, PACKAGE_ID, parseGameId, shortId } from './sui/game';
@@ -48,6 +49,8 @@ export function App() {
   const account = useCurrentAccount();
   const address = account ? normalizeSuiAddress(account.address) : null;
   const [route, setRoute] = useState(gameFromLocation);
+  const [focusFinder, setFocusFinder] = useState(false);
+  const [dismissedResults, setDismissedResults] = useState(() => new Set<string>());
   const [walletRequest, setWalletRequest] = useState(0);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [busy, setBusy] = useState<GameAction['kind'] | null>(null);
@@ -59,6 +62,10 @@ export function App() {
   const id = route ? parseGameId(route) : null;
   const { game, loading, error: readError, refresh } = useGame(client, id);
   const ownPlayer = game?.players.find((player) => player.account === address);
+  const winnerAddress = game?.winner;
+  const winnerIndex = game && winnerAddress ? game.players.findIndex((player) => player.account === winnerAddress) : -1;
+  const winner = game?.players[winnerIndex];
+  const resultKey = id && ownPlayer && winner ? id + ':' + ownPlayer.account : null;
   const timeLeft = remainingTime(game, now);
   const isMyTurn = game?.currentPlayer === address && Boolean(address);
   const canAct = Boolean(game && !readError && !loading);
@@ -68,6 +75,7 @@ export function App() {
   useEffect(() => {
     const onPopState = () => {
       setRoute(gameFromLocation());
+      setFocusFinder(false);
       setCopied(false);
       setNotice(null);
     };
@@ -87,9 +95,10 @@ export function App() {
     return () => clearTimeout(timeout);
   }, [copied]);
 
-  function openGame(gameId: string | null) {
+  function openGame(gameId: string | null, focusLobbyFinder = false) {
     if (route !== gameId) window.history.pushState(null, '', gameUrl(gameId));
     setRoute(gameId);
+    setFocusFinder(focusLobbyFinder);
     setNow(performance.now());
     setCopied(false);
     setNotice(null);
@@ -180,6 +189,22 @@ export function App() {
     if (id && legal.has(cell)) void submit({ kind: 'move', gameId: id, cell });
   }
 
+  function startNewGame() {
+    if (pendingCreate) void recoverCreation();
+    else void submit({ kind: 'create' });
+  }
+
+  function dismissResult(key: string) {
+    setDismissedResults((previous) => previous.has(key) ? previous : new Set([...previous, key]));
+  }
+
+  const nextGame = {
+    busy: Boolean(busy),
+    recovering: Boolean(pendingCreate),
+    onNewGame: startNewGame,
+    onOpenAnother: () => openGame(null, true),
+  };
+
   let hint = 'Демонстрационное поле';
   if (loading) hint = 'Загружаем поле…';
   else if (game?.winner) hint = 'Партия завершена';
@@ -257,13 +282,12 @@ export function App() {
                 onJoin={() => void submit({ kind: 'join', gameId: id })}
                 onTimeout={() => void submit({ kind: 'timeout', gameId: id })}
                 onBuy={(color) => void submit({ kind: 'skin', gameId: id, color, priceMist: game.skinPriceMist })}
-                onCopy={() => void copyInvitation()}
+                onCopy={() => void copyInvitation()} nextGame={nextGame}
               />
             ) : !loading && (
               <LobbyPanel
                 connected={Boolean(address)} creating={busy === 'create'} pendingCreate={pendingCreate}
-                onCreate={() => void submit({ kind: 'create' })}
-                onRecover={() => void recoverCreation()} onFind={findGame}
+                focusFinder={focusFinder} onCreate={startNewGame} onFind={findGame}
               />
             )}
             <RulesPanel />
@@ -275,6 +299,16 @@ export function App() {
           <a href={EXPLORER + '/object/' + PACKAGE_ID} target="_blank" rel="noreferrer">Смарт-контракт в Testnet <ArrowUpRight size={14} /></a>
         </footer>
       </main>
+      {resultKey && winner && !dismissedResults.has(resultKey) && (
+        <GameResultDialog
+          key={resultKey}
+          won={winner.account === address}
+          winner={winner}
+          winnerNumber={winnerIndex + 1}
+          nextGame={nextGame}
+          onDismiss={() => dismissResult(resultKey)}
+        />
+      )}
       {walletRequest > 0 && <Suspense fallback={null}><WalletDialog request={walletRequest} /></Suspense>}
     </>
   );

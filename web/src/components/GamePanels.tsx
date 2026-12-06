@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, Check, Clock3, Copy, Flag, Move, Palette, Plus, ScanLine, TriangleAlert, UsersRound } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, Clock3, Copy, Flag, Move, Palette, Plus, ScanLine, Search, TriangleAlert, UsersRound } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { COLORS, formatPrice } from '../game-model';
@@ -10,12 +10,12 @@ interface LobbyProps {
   connected: boolean;
   creating: boolean;
   pendingCreate: string | null;
+  focusFinder: boolean;
   onCreate: () => void;
-  onRecover: () => void;
   onFind: (input: string) => string | null;
 }
 
-export function LobbyPanel({ connected, creating, pendingCreate, onCreate, onRecover, onFind }: LobbyProps) {
+export function LobbyPanel({ connected, creating, pendingCreate, focusFinder, onCreate, onFind }: LobbyProps) {
   const [input, setInput] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -30,7 +30,7 @@ export function LobbyPanel({ connected, creating, pendingCreate, onCreate, onRec
       <h2 id="lobby-title">Играть вдвоём</h2>
       <p className="panel-copy">Создай партию и отправь ссылку второму игроку.</p>
 
-      <button className="button button-primary button-wide" type="button" disabled={creating} onClick={pendingCreate ? onRecover : onCreate}>
+      <button className="button button-primary button-wide" type="button" disabled={creating} onClick={onCreate}>
         <Plus size={19} />
         {creating ? 'Ждём подтверждения…' : pendingCreate ? 'Найти созданную партию' : 'Создать партию'}
         {!creating && <ArrowRight size={17} className="button-tail" />}
@@ -50,6 +50,7 @@ export function LobbyPanel({ connected, creating, pendingCreate, onCreate, onRec
             aria-invalid={Boolean(formError)}
             aria-describedby={formError ? 'find-error' : undefined}
             autoComplete="off"
+            autoFocus={focusFinder}
             spellCheck={false}
             placeholder="Ссылка или ID партии"
           />
@@ -82,6 +83,26 @@ export function RulesPanel() {
   );
 }
 
+export interface NextGameActionsProps {
+  busy: boolean;
+  recovering: boolean;
+  onNewGame: () => void;
+  onOpenAnother: () => void;
+}
+
+export function NextGameActions({ busy, recovering, onNewGame, onOpenAnother }: NextGameActionsProps) {
+  return (
+    <div className="next-game-actions">
+      <button type="button" className="button button-primary button-wide" onClick={onNewGame} disabled={busy}>
+        <Plus size={17} /> {busy ? 'Ждём подтверждения…' : recovering ? 'Найти созданную партию' : 'Новая партия'}
+      </button>
+      <button type="button" className="button button-secondary button-wide" onClick={onOpenAnother} disabled={busy}>
+        <Search size={16} /> Открыть другую партию
+      </button>
+    </div>
+  );
+}
+
 interface MatchProps {
   id: string;
   game: GameSnapshot;
@@ -95,9 +116,10 @@ interface MatchProps {
   onBuy: (color: number) => void;
   onCopy: () => void;
   copied: boolean;
+  nextGame: NextGameActionsProps;
 }
 
-export function MatchPanel({ id, game, address, ownPlayer, timeLeft, busy, canAct, onJoin, onTimeout, onBuy, onCopy, copied }: MatchProps) {
+export function MatchPanel({ id, game, address, ownPlayer, timeLeft, busy, canAct, onJoin, onTimeout, onBuy, onCopy, copied, nextGame }: MatchProps) {
   const waiting = game.players.length === 1;
   const myTurn = address !== null && address === game.currentPlayer;
   const winnerIndex = game.players.findIndex((player) => player.account === game.winner);
@@ -106,8 +128,10 @@ export function MatchPanel({ id, game, address, ownPlayer, timeLeft, busy, canAc
   let subtitle = 'Состояние поля обновляется из Sui Testnet.';
 
   if (winnerIndex !== -1) {
-    title = game.winner === address ? 'Ты победил!' : 'Победил игрок ' + (winnerIndex + 1);
-    subtitle = 'Результат записан в Sui Testnet.';
+    title = ownPlayer ? (game.winner === address ? 'Ты победил!' : 'Ты проиграл') : 'Победил игрок ' + (winnerIndex + 1);
+    subtitle = ownPlayer && game.winner !== address
+      ? 'Победил игрок ' + (winnerIndex + 1) + '.'
+      : 'Результат записан в Sui Testnet.';
   } else if (waiting) {
     title = 'Ждём второго игрока';
     subtitle = ownPlayer ? 'Поделись ссылкой, чтобы начать игру.' : 'Место второго игрока свободно.';
@@ -165,6 +189,7 @@ export function MatchPanel({ id, game, address, ownPlayer, timeLeft, busy, canAc
             <Flag size={17} /> Заявить победу
           </button>
         )}
+        {game.winner && <NextGameActions {...nextGame} />}
       </section>
       {ownPlayer && !game.winner && (
         <SkinPanel
