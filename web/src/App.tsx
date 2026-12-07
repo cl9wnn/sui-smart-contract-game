@@ -217,39 +217,35 @@ export function App() {
     <>
       <header className="site-header">
         <div className="shell header-layout">
-          <button type="button" className="brand" onClick={() => openGame(null)} aria-label="Обвал — главная">
-            <Brand /><span>ОБВАЛ</span>
-          </button>
-          <div className="header-controls">
-            <span className="network"><span /> Sui Testnet</span>
-            <button
-              type="button"
-              className={'button wallet-button' + (address ? ' wallet-connected' : '')}
-              onClick={() => {
-                if (address) void kit.disconnectWallet().catch(() => setNotice({ text: 'Не удалось отключить кошелёк.', error: true }));
-                else setWalletRequest((request) => request + 1);
-              }}
-              aria-label={address ? 'Отключить кошелёк ' + shortId(address) : 'Подключить кошелёк'}
-            >
-              <Wallet size={17} /> <span>{address ? shortId(address) : 'Подключить кошелёк'}</span>
-              {address && <LogOut size={14} className="wallet-disconnect" />}
+          <h1 className="brand-heading">
+            <button type="button" className="brand" onClick={() => openGame(null)} aria-label="Обвал — главная">
+              <Brand /><span>Обвал</span>
             </button>
-          </div>
+          </h1>
+          <button
+            type="button"
+            className={'button wallet-button' + (address ? ' wallet-connected' : '')}
+            onClick={() => {
+              if (address) void kit.disconnectWallet().catch(() => setNotice({ text: 'Не удалось отключить кошелёк.', error: true }));
+              else setWalletRequest((request) => request + 1);
+            }}
+            aria-label={address ? 'Отключить кошелёк ' + shortId(address) : 'Подключить кошелёк'}
+          >
+            <Wallet size={17} /> <span>{address ? shortId(address) : 'Подключить кошелёк'}</span>
+            {address && <LogOut size={14} className="wallet-disconnect" />}
+          </button>
         </div>
       </header>
 
       <main className="shell">
-        <section className="hero" aria-labelledby="page-title">
-          <div>
-            <h1 id="page-title">Обвал<span>.</span></h1>
-            <p>Клетки рушатся за тобой. Оставь соперника без ходов.</p>
+        <div className="game-meta">
+          <span className="game-tag network-tag"><span className="network-dot" aria-hidden="true" /> Sui Testnet</span>
+          <div className="game-specs" role="group" aria-label="Параметры игры">
+            <span className="game-tag players-tag"><UsersRound size={15} /> 2 игрока</span>
+            <span className="game-tag"><Grid2X2 size={15} /> Поле 5 × 5</span>
+            <span className="game-tag"><Clock3 size={15} /> 60 сек на ход</span>
           </div>
-          <div className="hero-specs" aria-label="Параметры игры">
-            <span><UsersRound size={15} /> 2 игрока</span>
-            <span><Grid2X2 size={15} /> Поле 5 × 5</span>
-            <span><Clock3 size={15} /> 60 сек на ход</span>
-          </div>
-        </section>
+        </div>
 
         <div className="workspace">
           <GameBoard
@@ -295,8 +291,7 @@ export function App() {
         </div>
 
         <footer className="site-footer">
-          <span><Brand /> Обвал</span>
-          <a href={EXPLORER + '/object/' + PACKAGE_ID} target="_blank" rel="noreferrer">Смарт-контракт в Testnet <ArrowUpRight size={14} /></a>
+          <a href={EXPLORER + '/object/' + PACKAGE_ID} target="_blank" rel="noreferrer">Смарт-контракт в Testnet <ArrowUpRight size={15} /></a>
         </footer>
       </main>
       {resultKey && winner && !dismissedResults.has(resultKey) && (
